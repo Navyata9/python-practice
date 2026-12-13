@@ -15,6 +15,7 @@ COLLISION_DISTANCE= 27
 
 pygame.init()
 screen= pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+background= pygame.image.load("space.png")
 
 pygame.display.set_caption("Space Invaders")
 icon= pygame.image.load("ufo.webp")
@@ -74,3 +75,55 @@ def fire_bullet(x,y):
 def isCollision(enemyX, enemyY, bulletx, bullety):
     distance= math.sqrt((enemyX-bulletx)**2 + (enemyY-bullety)**2)
     return distance < COLLISION_DISTANCE
+
+running= True
+while running:
+    screen.fill((0, 0, 0))
+    screen.blit(background,(0,0))
+    for event in pygame.event.get():
+        if event.type== pygame.QUIT:
+            running= False
+
+        if event.type== pygame.KEYDOWN:
+            if event.key== pygame.K_LEFT:
+                playerX_change= -5
+            if event.key== pygame.K_RIGHT:
+                playerX_change= 5
+            if event.key== pygame.K_SPACE and bullet_state== "ready":
+                    bulletx= playerX
+                    fire_bullet(bulletx, bullety)
+
+        if event.type== pygame.KEYUP and event.key in [pygame.K_LEFT, pygame.K_RIGHT]:
+                playerX_change= 0
+    playerX += playerX_change
+    playerX= max(0, min(playerX, SCREEN_WIDTH-64))
+    for i in range(num_of_enemies):
+        if enemyY[i] > 340:
+            for j in range(num_of_enemies):
+                enemyY[j]= 2000
+            game_over_text()
+            break
+
+        enemyX[i] += enemyX_change[i]
+        if enemyX[i] <= 0 or enemyX[i] >= SCREEN_WIDTH-64:
+            enemyX_change[i]*= -1
+            enemyY[i] += enemyY_change[i]
+
+    if isCollision(enemyX[i], enemyY[i], bulletx, bullety):
+        bullety= PLAYER_START_Y
+        bullet_state= "ready"
+        score_value += 1
+        enemyX[i]= random.randint(0, SCREEN_WIDTH-64)
+        enemyY[i]= random.randint(ENEMY_START_Y_MIN, ENEMY_START_Y_MAX)
+    enemy(enemyX[i], enemyY[i], i)
+    if bullety <= 0:
+        bullety= PLAYER_START_Y
+        bullet_state= "ready"
+    elif bullet_state== "fire":
+        fire_bullet(bulletx, bullety)
+        bullety -= bulletY_change
+    player(playerX, playerY)
+    score(textx, texty)
+    pygame.display.update()
+
+        
